@@ -788,12 +788,7 @@ private fun fourOrTwo(): (Dp) -> Int {
  * available. A short last row keeps the cells' width, so they line up with the rows above.
  */
 @Composable
-private fun AdaptiveGrid(
-    columns: (Dp) -> Int,
-    count: Int,
-    gap: Dp,
-    cell: @Composable (index: Int, modifier: Modifier) -> Unit
-) {
+private fun AdaptiveGrid(columns: (Dp) -> Int, count: Int, gap: Dp, cell: @Composable (index: Int, modifier: Modifier) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val across = columns(maxWidth).coerceAtLeast(1)
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {

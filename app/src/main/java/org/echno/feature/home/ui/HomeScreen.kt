@@ -357,14 +357,7 @@ private fun ScopeSelector(scope: PortfolioScope, enabled: Boolean, onSelectAll: 
 private data class ScopeOptionSpec(val label: Int, val icon: Int, val selected: Boolean, val onClick: () -> Unit)
 
 @Composable
-private fun RowScope.ScopeOption(
-    label: String,
-    icon: Int,
-    selected: Boolean,
-    enabled: Boolean,
-    showIcon: Boolean,
-    onClick: () -> Unit
-) {
+private fun RowScope.ScopeOption(label: String, icon: Int, selected: Boolean, enabled: Boolean, showIcon: Boolean, onClick: () -> Unit) {
     Surface(
         modifier =
         Modifier

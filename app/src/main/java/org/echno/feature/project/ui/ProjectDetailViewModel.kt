@@ -29,10 +29,8 @@ sealed interface ProjectDetailUiState {
  * this ViewModel, so opening the project again loads it afresh (and its attachment links with it).
  */
 @HiltViewModel(assistedFactory = ProjectDetailViewModel.Factory::class)
-class ProjectDetailViewModel @AssistedInject constructor(
-    @Assisted private val projectId: Long,
-    private val repository: ProjectRepository
-) : ViewModel() {
+class ProjectDetailViewModel @AssistedInject constructor(@Assisted private val projectId: Long, private val repository: ProjectRepository) :
+    ViewModel() {
     private val _uiState = MutableStateFlow<ProjectDetailUiState>(ProjectDetailUiState.Loading)
     val uiState: StateFlow<ProjectDetailUiState> = _uiState.asStateFlow()
 
