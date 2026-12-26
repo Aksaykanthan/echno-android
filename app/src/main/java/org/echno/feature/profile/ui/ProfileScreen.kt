@@ -56,10 +56,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.echno.R
 import org.echno.core.designsystem.component.BackButton
+import org.echno.core.designsystem.component.BrandBar
 import org.echno.core.designsystem.component.DetailCard
 import org.echno.core.designsystem.component.DetailRow
 import org.echno.core.designsystem.component.ErrorState
-import org.echno.core.designsystem.component.BrandBar
 import org.echno.core.designsystem.component.FilledButton
 import org.echno.core.designsystem.component.LabeledValue
 import org.echno.core.designsystem.component.LoadingState
