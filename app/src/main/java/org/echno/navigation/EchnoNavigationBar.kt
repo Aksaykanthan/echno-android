@@ -49,11 +49,7 @@ import org.echno.core.designsystem.theme.EchnoTheme
 
 /** The main sections along the bottom: phones, and tablets held upright. */
 @Composable
-fun EchnoNavigationBar(
-    selected: TopLevelDestination?,
-    onSelect: (TopLevelDestination) -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun EchnoNavigationBar(selected: TopLevelDestination?, onSelect: (TopLevelDestination) -> Unit, modifier: Modifier = Modifier) {
     // A background, not a Surface: a Surface would clip the Scan button where it rises above the strip.
     Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -135,11 +131,7 @@ private fun ScanCircle(destination: TopLevelDestination, modifier: Modifier = Mo
 
 /** The main sections down the start edge: tablets on their side, where a bottom bar would stretch too far. */
 @Composable
-fun EchnoNavigationRail(
-    selected: TopLevelDestination?,
-    onSelect: (TopLevelDestination) -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun EchnoNavigationRail(selected: TopLevelDestination?, onSelect: (TopLevelDestination) -> Unit, modifier: Modifier = Modifier) {
     val colors =
         NavigationRailItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,

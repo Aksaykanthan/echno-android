@@ -175,8 +175,11 @@ private fun sectionsFor(detail: ProjectDetail, contacts: ContactLauncher, onOpen
     val project = detail.project
     val sections = mutableListOf<Section>()
     val hasOverview =
-        project.status != null || project.progress != null || detail.description != null ||
-            project.startDate != null || project.endDate != null
+        project.status != null ||
+            project.progress != null ||
+            detail.description != null ||
+            project.startDate != null ||
+            project.endDate != null
     if (hasOverview) {
         sections += Section(stringResource(R.string.project_section_overview), leftColumn = true) { OverviewCard(detail) }
     }
