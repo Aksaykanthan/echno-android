@@ -58,8 +58,7 @@ class DefaultProjectRepositoryTest {
                     |"projectType":"MIXED_USE","projectCity":"Chennai","projectState":"Tamil Nadu","progress":34.6,
                     |"startDate":"2026-09-01T00:00:00","endDate":"2027-06-30T00:00:00","projectAddress":12,
                     |"employees":[{"id":7}],"tasks":[],"attachments":[]}],
-                    |"pageable":{"pageNumber":1,"pageSize":20},"totalElements":21,"totalPages":2,"number":1,"size":20,
-                    |"first":false,"last":true,"numberOfElements":1,"empty":false}
+                    |"page":1,"size":20,"totalElements":21,"totalPages":2,"number":1,"first":false,"last":true}
                     """.trimMargin()
                 )
                 .build()

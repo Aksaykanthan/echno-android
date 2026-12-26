@@ -33,7 +33,7 @@ interface ProjectRepository {
 class DefaultProjectRepository @Inject constructor(private val api: ProjectApi) : ProjectRepository {
     override suspend fun getProjects(page: Int, pageSize: Int): ApiResult<ProjectPage> = safeApiCall {
         val result = api.getProjects(pageNo = page, pageSize = pageSize)
-        ProjectPage(result.content.map { it.toDomain() }, isLast = result.last, totalCount = result.totalElements)
+        ProjectPage(result.content.map { it.toDomain() }, isLast = result.isLast, totalCount = result.totalElements)
     }
 
     override suspend fun getProject(id: Long): ApiResult<ProjectDetail> = safeApiCall { api.getProject(id).toDomain() }
