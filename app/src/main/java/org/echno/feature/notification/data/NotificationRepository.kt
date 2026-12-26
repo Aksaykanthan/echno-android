@@ -31,7 +31,7 @@ class DefaultNotificationRepository @Inject constructor(private val api: Notific
             } else {
                 api.getNotifications(pageNo = page, pageSize = pageSize)
             }
-        NotificationPage(result.content.map { it.toDomain() }, isLast = result.last, totalCount = result.totalElements)
+        NotificationPage(result.content.map { it.toDomain() }, isLast = result.isLast, totalCount = result.totalElements)
     }
 
     override suspend fun getUnreadCount(): ApiResult<Long> = safeApiCall { api.getUnreadCount().count.coerceAtLeast(0) }

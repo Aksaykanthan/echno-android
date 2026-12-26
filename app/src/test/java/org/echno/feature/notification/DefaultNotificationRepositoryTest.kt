@@ -54,7 +54,7 @@ class DefaultNotificationRepositoryTest {
                 |"createdAt":"2026-12-14T09:16:00"},
                 |{"id":7711,"notificationType":"SOMETHING_NEW","title":" ","message":"","isRead":true,"createdAt":"yesterday"},
                 |{"id":7712}],
-                |"totalElements":45,"totalPages":3,"number":0,"size":20,"first":true,"last":false}
+                |"page":0,"size":20,"totalElements":45,"totalPages":3,"number":0,"first":true,"last":false}
                 """.trimMargin()
             )
         )
@@ -86,7 +86,7 @@ class DefaultNotificationRepositoryTest {
 
     @Test
     fun `the unread ones come from their own listing`() = runTest {
-        server.enqueue(json("""{"content":[],"totalElements":0,"totalPages":0,"number":2,"size":20,"first":false,"last":true}"""))
+        server.enqueue(json("""{"content":[],"page":2,"size":20,"totalElements":40,"totalPages":2}"""))
 
         val page = (repository.getNotifications(page = 2, pageSize = 20, unreadOnly = true) as ApiResult.Success).data
 

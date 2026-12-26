@@ -52,7 +52,7 @@ class DefaultHomeRepositoryTest {
                 |"projectCity":"Kochi","projectState":"Kerala","projectPostalCode":"682001","progress":71.6,"memberCount":64,
                 |"taskCount":120,"customerId":null},
                 |{"id":43,"projectName":" ","status":"somethingNew","progress":140.0,"memberCount":-1}],
-                |"totalElements":2,"totalPages":1,"number":0,"size":500,"first":true,"last":true}
+                |"page":0,"size":500,"totalElements":2,"totalPages":1,"number":0,"first":true,"last":true}
                 """.trimMargin()
             )
         )
@@ -116,7 +116,7 @@ class DefaultHomeRepositoryTest {
 
     @Test
     fun `GRNs in a range are counted from a page of one`() = runTest {
-        server.enqueue(json("""{"content":[{"id":9}],"totalElements":186,"totalPages":186,"number":0,"size":1}"""))
+        server.enqueue(json("""{"content":[{"id":9}],"page":0,"size":1,"totalElements":186,"totalPages":186}"""))
 
         val count = repository.getGrnCount(LocalDateTime.of(2026, 12, 4, 10, 30, 15, 999), LocalDateTime.of(2026, 12, 11, 10, 30, 15))
 
