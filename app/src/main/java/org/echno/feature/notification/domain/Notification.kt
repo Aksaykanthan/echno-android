@@ -31,7 +31,7 @@ data class NotificationSubject(val type: String, val id: Long?)
 
 /**
  * One notification in the user's inbox. [title] is null when the backend sent none, and the screen
- * names it by its [kind]. [createdAt] is the server's local time, null when missing or unreadable.
+ * names it by its [kind]. [createdAt] is in the device's time zone, null when missing or unreadable.
  */
 data class Notification(
     val id: Long,

@@ -6,6 +6,7 @@ import java.time.format.DateTimeParseException
 import javax.inject.Inject
 import org.echno.core.network.ApiResult
 import org.echno.core.network.safeApiCall
+import org.echno.core.network.utcToLocalDateTimeOrNull
 import org.echno.feature.auth.domain.AccountRole
 import org.echno.feature.auth.domain.Gender
 import org.echno.feature.organization.data.toDomain
@@ -42,7 +43,7 @@ internal fun UserProfileDto.toDomain(organization: Organization?) = Profile(
     experienceYears = experience?.takeIf { it >= 0 },
     skills = skills.orEmpty().filter { it.isNotBlank() },
     certifications = certifications.orEmpty().filter { it.isNotBlank() },
-    memberSince = createdAt.toLocalDateOrNull(),
+    memberSince = createdAt.utcToLocalDateTimeOrNull()?.toLocalDate(),
     organization = organization
 )
 

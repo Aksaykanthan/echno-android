@@ -31,10 +31,7 @@ sealed interface TimeAgo {
     data class OnDate(val at: LocalDateTime) : TimeAgo
 }
 
-/**
- * The backend sends times without a zone, in its own local time; they are read as the device's. One
- * that seems to be in the future (the clocks differ) is today, just now.
- */
+/** Both times are the device's. One that seems to be in the future (the clocks differ) is today, just now. */
 fun dayGroup(createdAt: LocalDateTime?, now: LocalDateTime): DayGroup {
     val day = createdAt?.toLocalDate() ?: return DayGroup.Earlier
     val today = now.toLocalDate()

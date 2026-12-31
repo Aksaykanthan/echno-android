@@ -8,6 +8,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import org.echno.core.network.ApiResult
 import org.echno.core.network.AppError
 import org.echno.core.network.NetworkJson
+import org.echno.core.testing.TimeZoneRule
 import org.echno.feature.project.data.DefaultProjectRepository
 import org.echno.feature.project.data.ProjectApi
 import org.echno.feature.project.domain.Project
@@ -23,12 +24,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
 
 class DefaultProjectRepositoryTest {
+    @get:Rule
+    val timeZoneRule = TimeZoneRule("Asia/Kolkata")
+
     private val server = MockWebServer()
     private lateinit var repository: DefaultProjectRepository
 
@@ -117,7 +122,7 @@ class DefaultProjectRepositoryTest {
                     |"projectType":"RESIDENTIAL","projectAddress":"12 Marina Road","projectCity":"Chennai",
                     |"projectState":"Tamil Nadu","projectPostalCode":"600004","progress":80.4,
                     |"startDate":"2026-09-01T00:00:00","endDate":null,"completedManually":true,
-                    |"createdAt":"2026-08-01T09:00:00","updatedAt":"2026-08-28T16:41:12","customerId":"6b1e9c22",
+                    |"createdAt":"2026-08-01T09:00:00","updatedAt":"2026-08-28T20:41:12","customerId":"6b1e9c22",
                     |"projectLatitude":13.08,"employees":[{"id":7,"employeeName":"Ravi Kumar","designation":"Site Engineer",
                     |"phoneNumber":"9847012345","shiftTiming":{"id":5},"orgRoles":["project-manager"]}],
                     |"tasks":[{"id":108,"title":"Pour slab","status":"onGoing","progress":49.5,"startDate":"2026-09-05T08:00:00",
@@ -151,7 +156,8 @@ class DefaultProjectRepositoryTest {
                 postalCode = "600004",
                 completedManually = true,
                 createdOn = LocalDate.of(2026, 8, 1),
-                updatedOn = LocalDate.of(2026, 8, 28),
+                // Already the next day in India.
+                updatedOn = LocalDate.of(2026, 8, 29),
                 team = listOf(TeamMember(7, "Ravi Kumar", "Site Engineer", "9847012345")),
                 tasks =
                 listOf(

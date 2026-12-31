@@ -1,10 +1,9 @@
 package org.echno.feature.notification.data
 
-import java.time.LocalDateTime
-import java.time.format.DateTimeParseException
 import javax.inject.Inject
 import org.echno.core.network.ApiResult
 import org.echno.core.network.safeApiCall
+import org.echno.core.network.utcToLocalDateTimeOrNull
 import org.echno.feature.notification.data.dto.NotificationDto
 import org.echno.feature.notification.domain.Notification
 import org.echno.feature.notification.domain.NotificationKind
@@ -53,15 +52,7 @@ internal fun NotificationDto.toDomain() = Notification(
     subject = entityType.orBlankNull()?.let { NotificationSubject(it, entityId) },
     // A notification that doesn't say is treated as read, so it never holds the badge up.
     isRead = isRead != false,
-    createdAt = createdAt.toLocalDateTimeOrNull()
+    createdAt = createdAt.utcToLocalDateTimeOrNull()
 )
 
 private fun String?.orBlankNull(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
-
-private fun String?.toLocalDateTimeOrNull(): LocalDateTime? = this?.let {
-    try {
-        LocalDateTime.parse(it)
-    } catch (e: DateTimeParseException) {
-        null
-    }
-}

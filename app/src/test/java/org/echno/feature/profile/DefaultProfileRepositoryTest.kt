@@ -8,6 +8,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import org.echno.core.network.ApiResult
 import org.echno.core.network.AppError
 import org.echno.core.network.NetworkJson
+import org.echno.core.testing.TimeZoneRule
 import org.echno.feature.auth.domain.AccountRole
 import org.echno.feature.auth.domain.Gender
 import org.echno.feature.organization.domain.Organization
@@ -18,12 +19,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
 
 class DefaultProfileRepositoryTest {
+    @get:Rule
+    val timeZoneRule = TimeZoneRule("Asia/Kolkata")
+
     private val server = MockWebServer()
     private lateinit var repository: DefaultProfileRepository
 
@@ -51,7 +56,7 @@ class DefaultProfileRepositoryTest {
                 .body(
                     """{"id":42,"name":"Asha Menon","email":"asha@example.com","phone":"+919876543210","gender":"Female",
                     |"dateOfBirth":"1994-05-01T00:00:00","role":"HR_MANAGER","experience":6,"skills":["Payroll"," "],
-                    |"createdAt":"2026-01-15T09:30:12.345","unknownField":true}
+                    |"createdAt":"2026-01-15T20:30:12.345","unknownField":true}
                     """.trimMargin()
                 )
                 .build()
@@ -70,7 +75,8 @@ class DefaultProfileRepositoryTest {
         assertEquals(AccountRole.HrManager, profile.role)
         assertEquals(Gender.Female, profile.gender)
         assertEquals(LocalDate.of(1994, 5, 1), profile.dateOfBirth)
-        assertEquals(LocalDate.of(2026, 1, 15), profile.memberSince)
+        // Already the next day in India.
+        assertEquals(LocalDate.of(2026, 1, 16), profile.memberSince)
         assertEquals(listOf("Payroll"), profile.skills)
         assertEquals(Organization(12, "Periyar Infra", null, isActive = true), profile.organization)
     }
