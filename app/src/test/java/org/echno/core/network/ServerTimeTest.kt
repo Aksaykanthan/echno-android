@@ -24,6 +24,15 @@ class ServerTimeTest {
     }
 
     @Test
+    fun `a timestamp that names its offset is read by it`() {
+        val india = ZoneId.of("Asia/Kolkata")
+
+        assertEquals(LocalDateTime.of(2026, 12, 15, 1, 46), "2026-12-14T20:16:00Z".utcToLocalDateTimeOrNull(india))
+        assertEquals(LocalDateTime.of(2026, 12, 14, 20, 16), "2026-12-14T20:16:00+05:30".utcToLocalDateTimeOrNull(india))
+        assertEquals(LocalDateTime.of(2026, 12, 15, 1, 46, 0, 123_000_000), "2026-12-14T20:16:00.123Z".utcToLocalDateTimeOrNull(india))
+    }
+
+    @Test
     fun `a missing or unreadable timestamp is null`() {
         assertNull(null.utcToLocalDateTimeOrNull(ZoneOffset.UTC))
         assertNull("yesterday".utcToLocalDateTimeOrNull(ZoneOffset.UTC))
