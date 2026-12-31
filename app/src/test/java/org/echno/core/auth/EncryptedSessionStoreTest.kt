@@ -57,6 +57,17 @@ class EncryptedSessionStoreTest {
         assertEquals(StoredSession(null, null), store.read())
     }
 
+    @Test
+    fun `a damaged file counts as signed out, and the next sign-in is saved`() = runTest {
+        file.writeBytes(ByteArray(64) { 0xFF.toByte() })
+        val store = EncryptedSessionStore(createSessionDataStore(backgroundScope) { file }, FakeTokenCipher(), NetworkJson)
+
+        assertEquals(StoredSession(null, null), store.read())
+        store.saveTokens(tokens)
+
+        assertEquals(tokens, store.read().tokens)
+    }
+
     private val file by lazy { File(folder.root, "session.preferences_pb") }
 
     // backgroundScope is cancelled when the test ends, which closes the DataStore.

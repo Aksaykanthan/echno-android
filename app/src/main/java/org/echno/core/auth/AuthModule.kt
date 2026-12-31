@@ -2,7 +2,6 @@ package org.echno.core.auth
 
 import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dagger.Module
@@ -33,7 +32,7 @@ object AuthModule {
     @Singleton
     @SessionPreferences
     fun provideSessionDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile("session") })
+        createSessionDataStore { context.preferencesDataStoreFile("session") }
 
     @Provides
     @Singleton

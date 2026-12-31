@@ -1,14 +1,20 @@
 package org.echno.core.auth
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import java.io.File
 import java.io.IOException
 import java.util.Base64
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
@@ -16,6 +22,23 @@ import timber.log.Timber
 
 /** What survives an app restart: the tokens and the organization the user last worked in. */
 data class StoredSession(val tokens: AuthTokens?, val organizationId: Long?)
+
+/**
+ * The DataStore behind [EncryptedSessionStore]. A damaged file is replaced with an empty one, which means
+ * signed out. Without that, reading would carry on but every write would fail for as long as the file is there.
+ */
+internal fun createSessionDataStore(
+    scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+    produceFile: () -> File
+): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+    corruptionHandler =
+    ReplaceFileCorruptionHandler { e ->
+        Timber.w(e, "The session file is damaged; starting with an empty one")
+        emptyPreferences()
+    },
+    scope = scope,
+    produceFile = produceFile
+)
 
 /** Where the session is kept between launches. An interface so tests can use an in-memory fake. */
 interface SessionStore {
