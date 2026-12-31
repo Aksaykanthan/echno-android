@@ -1,10 +1,12 @@
 package org.echno.core.auth
 
+import java.io.IOException
+import java.security.GeneralSecurityException
+import java.security.ProviderException
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -173,14 +175,14 @@ class SessionManager @Inject constructor(
     /**
      * Runs a write to the store. When it fails (the disk is full, or the Keystore refuses), the session
      * carries on in memory and only what the next launch remembers is lost: better than crashing, or than
-     * keeping someone out over a full disk.
+     * keeping someone out over a full disk. Anything else is a bug, and isn't hidden.
      */
     private suspend fun persist(write: suspend () -> Unit) {
         try {
             write()
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            // The disk; the Keystore; the Keystore's own unchecked failures.
+            if (e !is IOException && e !is GeneralSecurityException && e !is ProviderException) throw e
             Timber.e(e, "The session couldn't be saved")
         }
     }

@@ -233,6 +233,15 @@ class SessionManagerTest {
     }
 
     @Test
+    fun `a failure that isn't about storage isn't hidden`() = runTest {
+        val manager = manager(FakeSessionStore().apply { writeError = IllegalStateException("a bug") })
+
+        val thrown = runCatching { manager.signIn(tokens("a1")) }.exceptionOrNull()
+
+        assertTrue(thrown is IllegalStateException)
+    }
+
+    @Test
     fun `an expired session ends even when the disk is full`() = runTest {
         val store = FakeSessionStore(StoredSession(tokens("old"), 5)).apply { writeError = IOException("No space left on device") }
         tokenService.refreshResult = TokenResult.Rejected
