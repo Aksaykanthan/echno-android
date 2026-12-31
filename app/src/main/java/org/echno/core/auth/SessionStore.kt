@@ -48,7 +48,10 @@ interface SessionStore {
 
     suspend fun saveOrganization(organizationId: Long?)
 
-    /** Signs out on this device: removes the tokens and the selected organization. */
+    /**
+     * Signs out on this device: removes the tokens and the selected organization. When they can't be removed,
+     * the tokens are made unreadable instead, so the next launch is signed out either way.
+     */
     suspend fun clear()
 }
 
@@ -87,7 +90,13 @@ class EncryptedSessionStore @Inject constructor(
     }
 
     override suspend fun clear() {
-        dataStore.edit { it.clear() }
+        try {
+            dataStore.edit { it.clear() }
+        } catch (e: IOException) {
+            // The old tokens are still on disk. Destroying their key needs no disk space.
+            Timber.w(e, "The session couldn't be cleared; destroying its key instead")
+            cipher.destroyKey()
+        }
     }
 
     // A stored value that can't be read (the key was lost after a restore, or the file is damaged)

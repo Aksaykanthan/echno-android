@@ -14,6 +14,9 @@ interface TokenCipher {
 
     /** Throws if [data] wasn't produced by [encrypt] with the current key. */
     fun decrypt(data: ByteArray): ByteArray
+
+    /** Throws the key away: nothing encrypted so far can be read again. The next [encrypt] makes a new one. */
+    fun destroyKey()
 }
 
 /**
@@ -32,6 +35,10 @@ class KeystoreTokenCipher : TokenCipher {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, data, 0, IV_BYTES))
         return cipher.doFinal(data, IV_BYTES, data.size - IV_BYTES)
+    }
+
+    override fun destroyKey() {
+        KeyStore.getInstance(KEYSTORE).apply { load(null) }.deleteEntry(KEY_ALIAS)
     }
 
     private fun key(): SecretKey {
