@@ -20,6 +20,17 @@ val localProperties =
         if (file.exists()) file.inputStream().use(::load)
     }
 
+// The release key (git-ignored; docs/releasing.md). Without the file, release builds come out unsigned,
+// so everyone else and CI can still build them.
+val keystoreProperties =
+    Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.exists()) file.inputStream().use(::load)
+    }
+
+fun keystore(key: String): String =
+    keystoreProperties.getProperty(key) ?: throw GradleException("keystore.properties has no $key (see docs/releasing.md)")
+
 fun local(key: String, default: String): String = localProperties.getProperty(key, default)
 
 // A local.properties value as a Java string literal for buildConfigField. Backslashes are
@@ -81,8 +92,20 @@ android {
         }
     }
 
+    signingConfigs {
+        if (!keystoreProperties.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(keystore("storeFile"))
+                storePassword = keystore("storePassword")
+                keyAlias = keystore("keyAlias")
+                keyPassword = keystore("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
             }
