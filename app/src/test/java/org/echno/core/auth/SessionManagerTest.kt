@@ -1,5 +1,7 @@
 package org.echno.core.auth
 
+import java.io.IOException
+import java.security.ProviderException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -157,5 +159,46 @@ class SessionManagerTest {
         assertNull(manager.accessToken())
         assertEquals(StoredSession(null, null), store.stored)
         assertEquals(listOf("refresh-a1"), tokenService.revoked)
+    }
+
+    @Test
+    fun `a full disk doesn't stop signing in, choosing an organization or signing out`() = runTest {
+        val store = FakeSessionStore().apply { writeError = IOException("No space left on device") }
+        val manager = manager(store)
+
+        manager.signIn(tokens("a1"))
+        assertEquals(SessionState.SignedIn(null), manager.state.value)
+        assertEquals("a1", manager.accessToken())
+
+        manager.selectOrganization(7)
+        assertEquals(SessionState.SignedIn(7), manager.state.value)
+        assertEquals(7L, selectedOrganization.id.value)
+
+        manager.signOut()
+        runCurrent()
+        assertEquals(SessionState.SignedOut(), manager.state.value)
+        assertEquals(listOf("refresh-a1"), tokenService.revoked)
+    }
+
+    @Test
+    fun `a refreshed token is used even when the Keystore can't seal it`() = runTest {
+        val store = FakeSessionStore(StoredSession(tokens("old"), 5)).apply { writeError = ProviderException("Keystore operation failed") }
+        tokenService.refreshResult = TokenResult.Success(tokens("new"))
+        val manager = manager(store)
+
+        assertEquals("new", manager.refreshAccessToken("old"))
+        assertEquals("new", manager.accessToken())
+    }
+
+    @Test
+    fun `an expired session ends even when the disk is full`() = runTest {
+        val store = FakeSessionStore(StoredSession(tokens("old"), 5)).apply { writeError = IOException("No space left on device") }
+        tokenService.refreshResult = TokenResult.Rejected
+        val manager = manager(store)
+
+        assertNull(manager.refreshAccessToken("old"))
+        runCurrent()
+
+        assertEquals(SessionState.SignedOut(sessionExpired = true), manager.state.value)
     }
 }
