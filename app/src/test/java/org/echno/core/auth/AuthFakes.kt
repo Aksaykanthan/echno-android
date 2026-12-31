@@ -6,17 +6,23 @@ import org.echno.core.network.AppError
 class FakeSessionStore(initial: StoredSession = StoredSession(null, null)) : SessionStore {
     @Volatile var stored: StoredSession = initial
 
+    /** Set to make every write fail, as on a full disk. */
+    @Volatile var writeError: Exception? = null
+
     override suspend fun read(): StoredSession = stored
 
     override suspend fun saveTokens(tokens: AuthTokens) {
+        writeError?.let { throw it }
         stored = stored.copy(tokens = tokens)
     }
 
     override suspend fun saveOrganization(organizationId: Long?) {
+        writeError?.let { throw it }
         stored = stored.copy(organizationId = organizationId)
     }
 
     override suspend fun clear() {
+        writeError?.let { throw it }
         stored = StoredSession(null, null)
     }
 }

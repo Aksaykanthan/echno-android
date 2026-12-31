@@ -4,6 +4,7 @@ import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -16,6 +17,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.echno.core.coroutines.ApplicationScope
 import org.echno.core.session.SelectedOrganization
+import timber.log.Timber
 
 /**
  * The one owner of the signed-in session: the tokens, the selected organization and [state].
@@ -62,8 +64,8 @@ class SessionManager @Inject constructor(
     /** Called once Keycloak has issued tokens for a new sign-in. */
     suspend fun signIn(newTokens: AuthTokens) {
         storeLock.withLock {
-            store.saveOrganization(null)
-            store.saveTokens(newTokens)
+            persist { store.saveOrganization(null) }
+            persist { store.saveTokens(newTokens) }
             tokens.set(newTokens)
         }
         selectedOrganization.select(null)
@@ -74,7 +76,7 @@ class SessionManager @Inject constructor(
     suspend fun selectOrganization(organizationId: Long?) {
         storeLock.withLock {
             if (tokens.get() == null) return
-            store.saveOrganization(organizationId)
+            persist { store.saveOrganization(organizationId) }
         }
         selectedOrganization.select(organizationId)
         _state.value = SessionState.SignedIn(organizationId)
@@ -144,7 +146,7 @@ class SessionManager @Inject constructor(
                 runBlocking {
                     storeLock.withLock {
                         // A sign-out may have happened since the line above; then there's nothing to save.
-                        if (tokens.get() === result.tokens) store.saveTokens(result.tokens)
+                        if (tokens.get() === result.tokens) persist { store.saveTokens(result.tokens) }
                     }
                 }
                 result.tokens.accessToken
@@ -166,6 +168,21 @@ class SessionManager @Inject constructor(
 
     // Skipped when someone signed in again before this ran: the store then holds the new session.
     private suspend fun clearStoreIfSignedOut() = storeLock.withLock {
-        if (tokens.get() == null) store.clear()
+        if (tokens.get() == null) persist { store.clear() }
+    }
+
+    /**
+     * Runs a write to the store. When it fails (the disk is full, or the Keystore refuses), the session
+     * carries on in memory and only what the next launch remembers is lost: better than crashing, or than
+     * keeping someone out over a full disk.
+     */
+    private suspend fun persist(write: suspend () -> Unit) {
+        try {
+            write()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.e(e, "The session couldn't be saved")
+        }
     }
 }
