@@ -50,6 +50,18 @@ class EncryptedSessionStoreTest {
     }
 
     @Test
+    fun `a new sign-in leaves nothing of the session before it`() = runTest {
+        val store = EncryptedSessionStore(dataStore(), FakeTokenCipher(), NetworkJson)
+        store.saveTokens(tokens)
+        store.saveOrganization(5)
+        val next = tokens.copy(accessToken = "next")
+
+        store.saveSignIn(next)
+
+        assertEquals(StoredSession(next, null), store.read())
+    }
+
+    @Test
     fun `clear removes everything`() = runTest {
         val store = EncryptedSessionStore(dataStore(), FakeTokenCipher(), NetworkJson)
         store.saveTokens(tokens)

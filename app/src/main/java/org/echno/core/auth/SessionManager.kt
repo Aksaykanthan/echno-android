@@ -64,8 +64,7 @@ class SessionManager @Inject constructor(
     /** Called once Keycloak has issued tokens for a new sign-in. */
     suspend fun signIn(newTokens: AuthTokens) {
         storeLock.withLock {
-            persist { store.saveOrganization(null) }
-            persist { store.saveTokens(newTokens) }
+            persist { store.saveSignIn(newTokens) }
             tokens.set(newTokens)
         }
         selectedOrganization.select(null)
