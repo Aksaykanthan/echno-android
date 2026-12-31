@@ -1,5 +1,7 @@
 package org.echno.core.auth
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import java.io.File
 import java.io.IOException
 import java.security.ProviderException
 import java.time.Clock
@@ -9,14 +11,20 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.echno.core.network.AppError
+import org.echno.core.network.NetworkJson
 import org.echno.core.session.SelectedOrganization
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class SessionManagerTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val now = Instant.parse("2026-10-17T10:00:00Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
     private val selectedOrganization = SelectedOrganization()
@@ -178,6 +186,40 @@ class SessionManagerTest {
         runCurrent()
         assertEquals(SessionState.SignedOut(), manager.state.value)
         assertEquals(listOf("refresh-a1"), tokenService.revoked)
+    }
+
+    @Test
+    fun `a sign-out on a full disk still holds after a restart`() = runTest {
+        val file = File(folder.root, "session.preferences_pb")
+        val dataStore = UnreliableDataStore(PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file }))
+        val store = EncryptedSessionStore(dataStore, FakeTokenCipher(), NetworkJson)
+        val manager = manager(store)
+        manager.signIn(tokens("a1"))
+        manager.selectOrganization(5)
+
+        dataStore.failWrites = true
+        manager.signOut()
+
+        val restarted = manager(store)
+        assertEquals(SessionState.SignedOut(), restarted.state.value)
+        assertNull(restarted.accessToken())
+    }
+
+    @Test
+    fun `a session that expired on a full disk stays ended after a restart`() = runTest {
+        val file = File(folder.root, "session.preferences_pb")
+        val dataStore = UnreliableDataStore(PreferenceDataStoreFactory.create(scope = backgroundScope, produceFile = { file }))
+        val store = EncryptedSessionStore(dataStore, FakeTokenCipher(), NetworkJson)
+        val manager = manager(store)
+        manager.signIn(tokens("a1"))
+        tokenService.refreshResult = TokenResult.Rejected
+
+        dataStore.failWrites = true
+        assertNull(manager.refreshAccessToken("a1"))
+        runCurrent()
+
+        val restarted = manager(store)
+        assertEquals(SessionState.SignedOut(), restarted.state.value)
     }
 
     @Test
