@@ -7,6 +7,7 @@ import javax.inject.Inject
 import kotlin.math.roundToInt
 import org.echno.core.network.ApiResult
 import org.echno.core.network.safeApiCall
+import org.echno.core.network.utcToLocalDateTimeOrNull
 import org.echno.feature.project.data.dto.ProjectAttachmentDto
 import org.echno.feature.project.data.dto.ProjectDetailDto
 import org.echno.feature.project.data.dto.ProjectDto
@@ -70,8 +71,8 @@ internal fun ProjectDetailDto.toDomain() = ProjectDetail(
     address = projectAddress.orBlankNull(),
     postalCode = projectPostalCode.orBlankNull(),
     completedManually = completedManually == true,
-    createdOn = createdAt.toLocalDateOrNull(),
-    updatedOn = updatedAt.toLocalDateOrNull(),
+    createdOn = createdAt.utcToLocalDateTimeOrNull()?.toLocalDate(),
+    updatedOn = updatedAt.utcToLocalDateTimeOrNull()?.toLocalDate(),
     team = employees.orEmpty().map { it.toDomain() },
     tasks = tasks.orEmpty().map { it.toDomain() },
     attachments = attachments.orEmpty().map { it.toDomain() }

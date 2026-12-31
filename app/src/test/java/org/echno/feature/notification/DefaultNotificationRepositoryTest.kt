@@ -8,6 +8,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import org.echno.core.network.ApiResult
 import org.echno.core.network.AppError
 import org.echno.core.network.NetworkJson
+import org.echno.core.testing.TimeZoneRule
 import org.echno.feature.notification.data.DefaultNotificationRepository
 import org.echno.feature.notification.data.NotificationApi
 import org.echno.feature.notification.domain.Notification
@@ -18,12 +19,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
 
 class DefaultNotificationRepositoryTest {
+    @get:Rule
+    val timeZoneRule = TimeZoneRule("Asia/Kolkata")
+
     private val server = MockWebServer()
     private lateinit var repository: DefaultNotificationRepository
 
@@ -73,7 +78,8 @@ class DefaultNotificationRepositoryTest {
                     message = "Ravi Kumar has requested 2.5 days of Casual Leave",
                     subject = NotificationSubject("LEAVE_REQUEST", 241),
                     isRead = false,
-                    createdAt = LocalDateTime.of(2026, 12, 14, 9, 16)
+                    // Sent in UTC, shown in India time.
+                    createdAt = LocalDateTime.of(2026, 12, 14, 14, 46)
                 ),
                 // Unknown or unreadable values are left out, not a failed inbox.
                 Notification(7711, kind = null, title = null, message = null, subject = null, isRead = true, createdAt = null),

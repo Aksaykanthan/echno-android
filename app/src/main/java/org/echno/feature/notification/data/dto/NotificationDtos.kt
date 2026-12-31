@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
  *
  * [notificationType] is the backend's `NotificationType` name ("LEAVE_APPROVED"). [entityType] and
  * [entityId] name the record it is about ("LEAVE_REQUEST", 241), and [actionUrl] is the web app's path
- * to it ("/leave-requests/241"). [createdAt] is a Java `LocalDateTime` with no offset.
+ * to it ("/leave-requests/241"). [createdAt] is a Java `LocalDateTime` in UTC, with no offset.
  */
 @Serializable
 data class NotificationDto(

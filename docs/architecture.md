@@ -151,8 +151,8 @@ minute, and on pull to refresh. Quick actions whose workflow isn't built push
 **Notifications** (`feature/notification`) is the signed-in user's inbox from
 `/api/v1/notifications`: All or Unread, newest first, a page at a time, grouped under Today,
 Yesterday and Earlier. Tapping an unread one marks it read on screen at once, then on the server,
-and puts it back if that fails; Mark all read clears the lot. The backend's times carry no zone, so
-they are read as the device's. A 403 means the user has no employee record in the organization, so
+and puts it back if that fails; Mark all read clears the lot. The backend's times are UTC without
+saying so; the repository moves them to the device's zone (`utcToLocalDateTimeOrNull`). A 403 means the user has no employee record in the organization, so
 no inbox: the screen says so instead of offering a retry. The unread count lives in
 `UnreadNotifications`, a singleton keyed by organization: whoever reads the count or marks
 notifications read updates it, and Home's bell follows it. Notifications don't open anything yet;
