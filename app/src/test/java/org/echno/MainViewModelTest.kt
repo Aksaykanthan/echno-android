@@ -85,6 +85,34 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `launching asks once, though the app also comes to the front then`() = runTest {
+        repository.answerWith(5)
+        val answer = CompletableDeferred<ApiResult<List<Organization>>>()
+        repository.pending = answer
+        session = SessionManager(store, FakeTokenService(), SelectedOrganization(), clock, backgroundScope)
+        val viewModel = MainViewModel(session, repository, clock)
+
+        viewModel.onAppStarted() // before the stored session is read
+        runCurrent()
+        viewModel.onAppStarted() // while the answer is awaited
+        runCurrent()
+
+        assertEquals(1, repository.requests)
+    }
+
+    @Test
+    fun `a check that failed is repeated on coming back, however soon`() = runTest {
+        repository.result = ApiResult.Failure(AppError.Network)
+        val viewModel = viewModel()
+        repository.answerWith(7)
+
+        viewModel.onAppStarted()
+        runCurrent()
+
+        assertEquals(SessionState.SignedIn(null), session.state.value)
+    }
+
+    @Test
     fun `an answer about an organization already left changes nothing`() = runTest {
         repository.answerWith(5)
         val viewModel = viewModel()
@@ -107,6 +135,20 @@ class MainViewModelTest {
     @Test
     fun `switching is offered when the server lists several, whatever the token says`() = runTest {
         repository.answerWith(5, 7)
+
+        assertTrue(viewModel().canSwitchOrganization.value)
+    }
+
+    @Test
+    fun `switching isn't offered when the others are inactive`() = runTest {
+        repository.result = ApiResult.Success(listOf(organization(5), organization(7, isActive = false)))
+
+        assertFalse(viewModel().canSwitchOrganization.value)
+    }
+
+    @Test
+    fun `switching is offered out of an organization that became inactive`() = runTest {
+        repository.result = ApiResult.Success(listOf(organization(5, isActive = false), organization(7)))
 
         assertTrue(viewModel().canSwitchOrganization.value)
     }
@@ -139,7 +181,7 @@ class MainViewModelTest {
     }
 }
 
-private fun organization(id: Long) = Organization(id, "Organization $id", address = null, isActive = true)
+private fun organization(id: Long, isActive: Boolean = true) = Organization(id, "Organization $id", address = null, isActive = isActive)
 
 private class FakeMemberships : OrganizationRepository {
     var result: ApiResult<List<Organization>> = ApiResult.Success(emptyList())
@@ -149,7 +191,7 @@ private class FakeMemberships : OrganizationRepository {
     var requests = 0
 
     fun answerWith(vararg ids: Long) {
-        result = ApiResult.Success(ids.map(::organization))
+        result = ApiResult.Success(ids.map { organization(it) })
     }
 
     override suspend fun getMyOrganizations(memberOf: List<Long>): ApiResult<List<Organization>> {
