@@ -44,6 +44,10 @@ internal fun createSessionDataStore(
 interface SessionStore {
     suspend fun read(): StoredSession
 
+    /** Replaces whatever was stored with a new sign-in, in one write: no organization is chosen yet. */
+    suspend fun saveSignIn(tokens: AuthTokens)
+
+    /** Saves refreshed tokens; the selected organization stays. */
     suspend fun saveTokens(tokens: AuthTokens)
 
     suspend fun saveOrganization(organizationId: Long?)
@@ -78,9 +82,17 @@ class EncryptedSessionStore @Inject constructor(
         )
     }
 
+    override suspend fun saveSignIn(tokens: AuthTokens) {
+        val encrypted = encryptTokens(tokens)
+        dataStore.edit {
+            it.clear()
+            it[TOKENS] = encrypted
+        }
+    }
+
     override suspend fun saveTokens(tokens: AuthTokens) {
-        val sealed = cipher.encrypt(json.encodeToString(AuthTokens.serializer(), tokens).toByteArray())
-        dataStore.edit { it[TOKENS] = Base64.getEncoder().encodeToString(sealed) }
+        val encrypted = encryptTokens(tokens)
+        dataStore.edit { it[TOKENS] = encrypted }
     }
 
     override suspend fun saveOrganization(organizationId: Long?) {
@@ -98,6 +110,9 @@ class EncryptedSessionStore @Inject constructor(
             cipher.destroyKey()
         }
     }
+
+    private fun encryptTokens(tokens: AuthTokens): String =
+        Base64.getEncoder().encodeToString(cipher.encrypt(json.encodeToString(AuthTokens.serializer(), tokens).toByteArray()))
 
     // A stored value that can't be read (the key was lost after a restore, or the file is damaged)
     // counts as signed out rather than crashing the app on launch.

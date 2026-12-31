@@ -11,6 +11,11 @@ class FakeSessionStore(initial: StoredSession = StoredSession(null, null)) : Ses
 
     override suspend fun read(): StoredSession = stored
 
+    override suspend fun saveSignIn(tokens: AuthTokens) {
+        writeError?.let { throw it }
+        stored = StoredSession(tokens, organizationId = null)
+    }
+
     override suspend fun saveTokens(tokens: AuthTokens) {
         writeError?.let { throw it }
         stored = stored.copy(tokens = tokens)
